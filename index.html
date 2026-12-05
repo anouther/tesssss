@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Love Claw Machine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf6e3;--ink:#2b1d1a;--navy:#233b7e;--red:#e63a35;--gold:#f4b92c;--glass:#b9dde0;--cream:#fff7e0;--title:#233b7e;--pawp:#f4b5b0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15203f;--title:#ffe9a8}}
+:root[data-theme="dark"]{--bg:#15203f;--title:#ffe9a8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:"Fredoka","Trebuchet MS",sans-serif;color:var(--ink);display:flex;justify-content:center;padding:14px 14px 30px}
+.wrap{width:min(100%,400px)}
+h1{margin:4px 0 14px;text-align:center;font-size:clamp(26px,8vw,34px);line-height:1.05;color:var(--title);text-shadow:3px 3px 0 var(--red);transform:rotate(-1.5deg)}
+.mach{position:relative}
+.roof{height:30px;background:var(--red);border:4px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 -7px 0 rgba(0,0,0,.14)}
+.frame{background:var(--navy);border:4px solid var(--ink);border-bottom:0;padding:0 14px}
+.glass{position:relative;isolation:isolate;height:390px;border:4px solid var(--ink);border-top:0;border-bottom:0;overflow:hidden;background:var(--glass);background-image:var(--machine-bg-image,none);background-size:cover;background-position:center;touch-action:none}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;background:linear-gradient(112deg,rgba(255,255,255,.5) 0 7%,transparent 7% 12%,rgba(255,255,255,.28) 12% 14%,transparent 14%)}
+.paw{position:absolute;width:46px;opacity:.95;z-index:0}
+.rail{position:absolute;left:0;right:0;top:0;height:10px;background:var(--ink);z-index:5}
+.chute{position:absolute;left:0;bottom:0;width:88px;height:74px;background:var(--gold);border-top:4px solid var(--ink);border-right:4px solid var(--ink);border-radius:0 18px 0 0;z-index:6;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:11px;padding-bottom:5px}
+.chute::before{content:"";position:absolute;left:14px;right:14px;top:10px;height:30px;border-radius:10px;background:var(--ink);opacity:.8}
+.claw{position:absolute;top:10px;width:76px;margin-left:-38px;z-index:20;transform-origin:50% 0}
+.cable{width:6px;margin:0 auto;background:#c99a2e;border:2px solid var(--ink);border-top:0;border-bottom:0}
+.claw svg{display:block;margin-top:-2px}
+.prize{position:absolute;left:0;top:0;will-change:transform}
+.ps *{stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.sill{height:20px;background:var(--red);border:4px solid var(--ink);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
+.base{margin:0 -10px;background:var(--gold);border:4px solid var(--ink);border-top:0;border-radius:0 0 30px 30px;padding:16px 18px 22px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 0 #b8861a}
+.grp{display:flex;gap:12px}
+.slot{width:34px;height:70px;border-radius:8px;background:#5f6f9a;border:4px solid var(--ink)}
+.btn{font:700 13px "Fredoka",sans-serif;color:#fff;background:var(--red);border:4px solid var(--ink);border-radius:50%;width:64px;height:64px;box-shadow:0 6px 0 #8e1f1c,inset 0 4px 0 rgba(255,255,255,.3);cursor:pointer;user-select:none;touch-action:none}
+.btn.nv{background:#3552a8;box-shadow:0 6px 0 #17285c,inset 0 4px 0 rgba(255,255,255,.25)}
+.btn.go{width:78px;height:78px;font-size:16px}
+.btn:active,.btn.on{transform:translateY(5px);box-shadow:0 1px 0 #17285c}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.busy .btn{opacity:.6}
+#msg{min-height:22px;text-align:center;margin:18px 0 0;font-size:14px;color:var(--title)}
+.hint{text-align:center;font-size:11px;margin:6px 0 0;color:var(--title);opacity:.7}
+.result{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--glass);opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden}
+.result.show{opacity:1;pointer-events:auto}
+.card{position:relative;text-align:center;max-width:360px;background:var(--cream);border:4px solid var(--ink);border-radius:30px;padding:22px 20px 24px;box-shadow:0 9px 0 var(--red);transform:scale(.7) rotate(-4deg);transition:transform .6s cubic-bezier(.3,1.5,.5,1);color:var(--ink)}
+.show .card{transform:none}
+.card h2{margin:0 0 6px;font-size:28px;color:var(--navy);text-shadow:2px 2px 0 var(--gold)}
+.card h3{margin:6px 0;font-size:19px}
+.card p{margin:0 0 16px;line-height:1.55;font-size:15px}
+.card .btn{width:auto;height:auto;border-radius:20px;padding:10px 24px;font-size:15px}
+.hf{position:absolute;top:-30px;font-size:22px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(40deg)}}
+.mute{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:100;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);font-size:20px;cursor:pointer;box-shadow:0 4px 0 #b8861a}
+.letter{position:relative;background:#fffdf4;border:3px solid var(--ink);border-radius:10px;padding:22px 14px 6px;margin:8px 0 16px;transform-origin:50% 0;box-shadow:3px 3px 0 var(--gold)}
+.letter::before{content:"♥";position:absolute;top:-15px;left:50%;margin-left:-14px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--ink);font-size:13px;line-height:22px}
+.letter p{margin:0 0 14px}
+.show .letter{animation:unfold .8s .7s both}
+@keyframes unfold{from{transform:scaleY(.1);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.show .letter{animation:none}.hf{display:none}.card{transition:none}h1{transform:none}}
+</style></head><body>
+<div class="wrap">
+<button class="mute" id="mute" aria-label="Suara">🔊</button>
+<h1>LOVE CLAW MACHINE ♥</h1>
+<div class="mach" id="cab">
+<div class="roof"></div>
+<div class="frame"><div class="glass" id="glass">
+<svg class="paw" style="left:62%;top:30px;transform:rotate(14deg)" viewBox="0 0 50 50"><g fill="#f9d3cf" stroke="#2b1d1a" stroke-width="2.5"><ellipse cx="25" cy="30" rx="14" ry="12"/><circle cx="9" cy="20" r="5.5"/><circle cx="19" cy="9" r="5.5"/><circle cx="31" cy="9" r="5.5"/><circle cx="41" cy="20" r="5.5"/></g><ellipse cx="25" cy="31" rx="7" ry="6" fill="#f4838e"/></svg>
+<svg class="paw" style="left:14%;top:120px;width:38px;transform:rotate(-12deg)" viewBox="0 0 50 50"><g fill="#f9d3cf" stroke="#2b1d1a" stroke-width="2.5"><ellipse cx="25" cy="30" rx="14" ry="12"/><circle cx="9" cy="20" r="5.5"/><circle cx="19" cy="9" r="5.5"/><circle cx="31" cy="9" r="5.5"/><circle cx="41" cy="20" r="5.5"/></g><ellipse cx="25" cy="31" rx="7" ry="6" fill="#f4838e"/></svg>
+<div class="rail"></div>
+<div class="chute">HADIAH</div>
+<div class="claw" id="claw"><div class="cable" id="cable"></div>
+<svg width="76" height="60" viewBox="0 0 76 60" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g id="aL"><path d="M38 16 Q10 24 14 54" stroke="#2b1d1a" stroke-width="10"/><path d="M38 16 Q10 24 14 54" stroke="#e0a82a" stroke-width="5"/></g>
+<g id="aR"><path d="M38 16 Q66 24 62 54" stroke="#2b1d1a" stroke-width="10"/><path d="M38 16 Q66 24 62 54" stroke="#e0a82a" stroke-width="5"/></g>
+<rect x="22" y="2" width="32" height="18" rx="8" fill="#e63a35" stroke="#2b1d1a" stroke-width="3"/>
+<g fill="#e63a35" stroke="#2b1d1a" stroke-width="2.5"><ellipse cx="29" cy="3" rx="8" ry="4.5" transform="rotate(-18 29 3)"/><ellipse cx="47" cy="3" rx="8" ry="4.5" transform="rotate(18 47 3)"/><circle cx="38" cy="4" r="3.5"/></g></svg></div>
+</div></div>
+<div class="sill"></div>
+<div class="base" id="panel">
+<div class="grp"><button class="btn nv" id="bL" aria-label="Kiri">◀ LEFT</button><button class="btn nv" id="bR" aria-label="Kanan">RIGHT ▶</button></div>
+<div class="slot"></div>
+<button class="btn go" id="bG" aria-label="Capit">GRAB</button>
+</div>
+</div>
+<p id="msg">Geser capit, lalu tekan GRAB</p>
+<p class="hint">Keyboard: ← → untuk geser, Space untuk capit</p>
+</div>
+<div class="result" id="res"><div class="card"><h2>KAMU BERHASIL!</h2><div id="rArt"></div><h3 id="rName"></h3><div class="letter"><p id="rMsg"></p></div><button class="btn" id="again">Main lagi ♥</button></div></div>
+<script src="config.js"></script>
+<script>
+const SV=b=>`<svg class="ps" viewBox="0 0 60 60" width="100%" height="100%">${b}</svg>`;
+const DEFAULT_PRIZES=[
+
+{name:"Teddy Bear",art:SV(`<circle cx="15" cy="15" r="7" fill="#c98f6b"/><circle cx="45" cy="15" r="7" fill="#c98f6b"/><ellipse cx="30" cy="48" rx="14" ry="10" fill="#c98f6b"/><circle cx="30" cy="29" r="17" fill="#d9a07a"/><ellipse cx="30" cy="35" rx="7" ry="5.5" fill="#fff0dc"/><circle cx="23" cy="26" r="1.8" fill="#2b1d1a"/><circle cx="37" cy="26" r="1.8" fill="#2b1d1a"/><ellipse cx="30" cy="33" rx="2.6" ry="1.8" fill="#2b1d1a"/><circle cx="18" cy="32" r="3" fill="#f4a8a8" stroke="none"/><circle cx="42" cy="32" r="3" fill="#f4a8a8" stroke="none"/>`),
+msg:"Seperti teddy ini, aku selalu ingin jadi tempat paling hangat untuk kamu pulang dan bersandar. Peluk jauh dariku ya, sayang."},
+{name:"Boneka Kelinci",art:SV(`<ellipse cx="21" cy="13" rx="5.5" ry="12" fill="#fff"/><ellipse cx="39" cy="13" rx="5.5" ry="12" fill="#fff"/><ellipse cx="21" cy="14" rx="2.2" ry="8" fill="#f4b5b0" stroke="none"/><ellipse cx="39" cy="14" rx="2.2" ry="8" fill="#f4b5b0" stroke="none"/><ellipse cx="30" cy="52" rx="12" ry="7" fill="#fff"/><circle cx="30" cy="36" r="16" fill="#fff"/><circle cx="23" cy="34" r="1.8" fill="#2b1d1a"/><circle cx="37" cy="34" r="1.8" fill="#2b1d1a"/><path d="M28 39 L30 41 L32 39" fill="none"/><circle cx="19" cy="40" r="3" fill="#f4a8a8" stroke="none"/><circle cx="41" cy="40" r="3" fill="#f4a8a8" stroke="none"/>`),
+msg:"Kamu bikin hari-hariku melompat-lompat bahagia. Terima kasih sudah jadi orang paling lucu dan paling aku sayang."},
+{name:"Love Hati",art:SV(`<path d="M30 53 C4 35 8 10 22 10 C27 10 30 14 30 17 C30 14 33 10 38 10 C52 10 56 35 30 53Z" fill="#ec4a4f"/><path d="M17 20 Q14 25 17 30" fill="none" stroke="#fff" opacity=".8"/>`),
+msg:"Hatiku sudah lama ada di tanganmu. Hari ini aku berikan lagi, supaya kamu yakin itu tetap milikmu."},
+{name:"Bunga Cantik",art:SV(`<path d="M30 38 V57" fill="none"/><path d="M30 50 Q42 46 44 38 Q34 38 30 50Z" fill="#a9d4a5"/><circle cx="30" cy="13" r="9" fill="#f4a8a8"/><circle cx="44" cy="23" r="9" fill="#f4a8a8"/><circle cx="38" cy="36" r="9" fill="#f4a8a8"/><circle cx="22" cy="36" r="9" fill="#f4a8a8"/><circle cx="16" cy="23" r="9" fill="#f4a8a8"/><circle cx="30" cy="27" r="7" fill="#f4b92c"/>`),
+msg:"Kamu seperti bunga yang membuat semua di dekatnya ikut mekar. Aku beruntung bisa menjagamu."},
+{name:"Love Letter",art:SV(`<rect x="6" y="14" width="48" height="34" rx="4" fill="#fff7e0"/><path d="M6 16 L30 34 L54 16" fill="none"/><path d="M30 44 C22 38 24 32 28 32 C29.5 32 30 33.5 30 34 C30 33.5 30.5 32 32 32 C36 32 38 38 30 44Z" fill="#e63a35" stroke-width="1.8"/>`),
+msg:"Surat kecil untukmu: terima kasih sudah sabar, sudah tertawa bersamaku, dan sudah memilih aku. Aku sayang kamu."},
+{name:"Bintang Kecil",art:SV(`<polygon points="30,5 37,22 55,23 41,35 46,53 30,43 14,53 19,35 5,23 23,22" fill="#f8cf55"/><circle cx="25" cy="29" r="1.6" fill="#2b1d1a" stroke="none"/><circle cx="35" cy="29" r="1.6" fill="#2b1d1a" stroke="none"/>`),
+msg:"Kamu bintang paling terang di hari-hariku. Sejauh apa pun, aku selalu bisa menemukanmu."},
+{name:"Kado Kecil",art:SV(`<rect x="8" y="27" width="44" height="27" rx="3" fill="#6f8fd6"/><rect x="5" y="18" width="50" height="11" rx="3" fill="#8fa9e3"/><rect x="26" y="18" width="8" height="36" fill="#ffd45a"/><ellipse cx="22" cy="13" rx="8" ry="5" fill="none"/><ellipse cx="38" cy="13" rx="8" ry="5" fill="none"/>`),
+msg:"Hadiah terbaik dalam hidupku sebenarnya kamu. Ini hanya kado kecil dari seseorang yang sayang kamu banget."}
+];
+const CONFIG=window.LOVE_CONFIG||{};
+const PRIZES=(CONFIG.prizes&&CONFIG.prizes.length?CONFIG.prizes:DEFAULT_PRIZES).map((p,i)=>{
+ const fallback=DEFAULT_PRIZES[i%DEFAULT_PRIZES.length];
+ return {...fallback,...p,art:p.art||fallback.art,image:p.image||""};
+});
+let AC=null,muted=false,T=0,mi=0,mt=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,ty,v,t0,f2){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(t0||0);const o=a.createOscillator(),g=a.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const N={C:523,D:587,E:659,G:784,A:880,C2:1047,E2:1319};
+const MEL=[N.E,N.G,N.A,N.G,N.E,N.D,N.C,N.D,N.E,N.G,N.E,N.D,N.C,0,0,0];
+function startMusic(){if(mt)return;mt=setInterval(()=>{const f=MEL[mi++%MEL.length];if(f&&!muted&&!document.hidden)tone(f/2,.5,"sine",.035)},420)}
+const sfx={click(){tone(700,.09,"square",.06,0,450);startMusic()},
+ down(){tone(520,.7,"sawtooth",.035,0,200)},
+ clack(){tone(320,.12,"square",.08,0,140)},
+ catch(){[N.C,N.E,N.G].forEach((f,i)=>tone(f,.15,"triangle",.1,i*.08))},
+ miss(){tone(330,.35,"triangle",.1,0,160)},
+ thud(){tone(140,.25,"sine",.25,0,45)},
+ win(){[N.C,N.E,N.G,N.C2,N.G,N.C2,N.E2].forEach((f,i)=>tone(f,.28,"triangle",.12,i*.13));[0,.18,.3].forEach(t=>tone(1800+t*2000,.15,"sine",.04,.9+t))}};
+function ticks(dt,ph){const mv=(ph==="idle"&&(keys.l||keys.r))||ph==="down"||ph==="up"||ph==="move";if(!mv){T=0;return}T+=dt;if(T>.14){T=0;tone(ph==="down"?190:ph==="up"?250:170,.06,"triangle",.045)}}
+const $=s=>document.querySelector(s);
+const glass=$("#glass"),claw=$("#claw"),cable=$("#cable"),aL=$("#aL"),aR=$("#aR"),msg=$("#msg"),cab=$("#cab"),res=$("#res");
+const CW=88,TIP=66;
+let W,HH,SZ,R,FL,list=[],S;
+const keys={l:0,r:0};
+const newS=()=>({x:(W+CW)/2,L:16,open:1,phase:"idle",t:0,held:null,sw:0,cand:null,slip:false,slipL:0,vy:0});
+function dims(){W=glass.clientWidth;HH=glass.clientHeight;SZ=Math.min(98,W*.27);R=SZ*.4;FL=HH-R-4}
+function build(){
+ dims();glass.querySelectorAll(".prize").forEach(e=>e.remove());
+ list=PRIZES.map((p,i)=>{const el=document.createElement("div");el.className="prize";el.style.width=el.style.height=SZ+"px";if(p.image){
+    const im=document.createElement("img");
+    im.src=p.image; im.alt=p.name||"Hadiah"; im.draggable=false;
+    im.style.cssText="width:100%;height:100%;object-fit:contain;display:block";
+    im.onerror=()=>{el.innerHTML=p.art};
+    el.appendChild(im);
+   }else{el.innerHTML=p.art}
+   glass.appendChild(el);
+  return{p,el,x:CW+R+Math.random()*(W-CW-2*R),y:-i*(2*R+6)+60,vx:0,vy:0,rot:0,tilt:(Math.random()-.5)*26}});
+ S=newS();
+ for(let i=0;i<700;i++)physics(1/60);
+ list.forEach(p=>{p.vx=p.vy=0;p.rot=p.tilt});
+}
+function physics(dt){
+ const h=S.held;
+ for(const p of list){if(p===h)continue;
+  p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;
+  if(p.y>FL){p.y=FL;p.vy=-p.vy*.15;p.vx*=.85}}
+ for(let k=0;k<4;k++){
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+   const a=list[i],b=list[j];if(a===h||b===h)continue;
+   let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=2*R;
+   if(d<m){if(d<.01){dx=.01;d=.01}
+    const nx=dx/d,ny=dy/d,o=(m-d)/2;
+    a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+    const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+    if(rv<0){const q=-rv*.6;a.vx-=nx*q;a.vy-=ny*q;b.vx+=nx*q;b.vy+=ny*q}
+    a.vx*=.96;b.vx*=.96}}
+  for(const p of list){if(p===h)continue;
+   p.x=Math.max(CW+R,Math.min(W-R,p.x));if(p.y>FL){p.y=FL;if(p.vy>0)p.vy=0}}}
+ if(h&&S.phase!=="drop")for(const p of list){if(p===h)continue;
+  const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy),m=1.6*R;
+  if(d<m&&d>.01){const nx=dx/d,ny=dy/d,o=(m-d)*.5;p.x+=nx*o;p.y+=ny*o;p.vx+=nx*30}}
+ for(const p of list){const tg=p.tilt+p.vx*.06;p.rot+=(tg-p.rot)*Math.min(1,10*dt)}
+}
+function render(){
+ for(const p of list){p.el.style.transform=`translate(${p.x-SZ/2}px,${p.y-SZ/2}px) rotate(${p.rot}deg)`;p.el.style.zIndex=p===S.held?30:Math.round(p.y)}
+ claw.style.left=S.x+"px";cable.style.height=S.L+"px";claw.style.transform=`rotate(${S.sw}deg)`;
+ const a=-8+S.open*34;aL.setAttribute("transform",`rotate(${a} 38 16)`);aR.setAttribute("transform",`rotate(${-a} 38 16)`)}
+const tipY=()=>10+S.L+56;
+function setMsg(t){msg.textContent=t}
+function grab(){
+ if(S.phase!=="idle"||res.classList.contains("show"))return;
+ let c=null;list.forEach(p=>{if(Math.abs(p.x-S.x)<=R*.95&&(!c||p.y<c.y))c=p});
+ S.cand=c;const ty=c?c.y-R*.45:FL+R-14;
+ S.targetL=Math.max(16,Math.min(HH-TIP-4,ty-TIP+10));
+ S.phase="down";S.t=0;cab.classList.add("busy");setMsg("Capit turun…");sfx.down()}
+let last=performance.now();
+function loop(ts){
+ const dt=Math.min(.05,(ts-last)/1000);last=ts;S.t+=dt;const ph=S.phase;
+ let swT=0;
+ if(ph==="idle"){const d=keys.r-keys.l;S.x=Math.max(44,Math.min(W-44,S.x+d*150*dt));swT=-d*7}
+ else if(ph==="down"){S.L+=130*dt;if(S.L>=S.targetL){S.L=S.targetL;S.phase="close";S.t=0;sfx.clack()}}
+ else if(ph==="close"){S.open=Math.max(0,1-S.t/.8);
+  if(S.t>=.8){const c=S.cand;
+   if(c&&Math.abs(c.x-S.x)<=R*.95){S.held=c;
+    list.forEach(p=>{if(p!==c){const dx=p.x-c.x,dy=p.y-c.y;if(Math.hypot(dx,dy)<2.5*R){p.vx+=Math.sign(dx||1)*130;p.vy-=150}}});
+    S.slip=Math.abs(c.x-S.x)>R*.5&&Math.random()<.55;S.slipL=S.L*.5;setMsg("Dapat! Ayo naik…");sfx.catch()}
+   else{setMsg("Hampir! Capit belum pas di bawah hadiah.");sfx.miss()}
+   S.phase="up";S.t=0}}
+ else if(ph==="up"){S.L-=95*dt;
+  if(S.held&&S.slip&&S.L<S.slipL){S.held.vy=0;S.held=null;setMsg("Yah, terlepas! Coba lagi.");sfx.miss()}
+  if(S.L<=16){S.L=16;S.t=0;S.phase=S.held?"move":"reopen"}}
+ else if(ph==="reopen"){S.open=Math.min(1,S.t/.6);if(S.t>=1.4){S.phase="idle";cab.classList.remove("busy");setMsg("Coba lagi, geser capitnya sedikit")}}
+ else if(ph==="move"){const tx=CW/2,dx=tx-S.x;swT=Math.sign(-dx)*6;S.x+=Math.sign(dx)*Math.min(Math.abs(dx),95*dt);
+  if(Math.abs(dx)<.5){S.phase="drop";S.t=0;S.vy=0;setMsg("Hadiah meluncur…")}}
+ else if(ph==="drop"){
+  if(S.t<.5)S.open=S.t/.5;else{S.open=1;const h=S.held;S.vy+=1500*dt;h.y+=S.vy*dt;h.rot*=.9;if(h.y>=FL){h.y=FL;S.phase="done";S.t=0;sfx.thud()}}}
+ else if(ph==="done"&&S.t>.9){win(S.held);S.phase="shown"}
+ S.sw+=(swT-S.sw)*Math.min(1,8*dt);
+ if(S.held&&ph!=="drop"&&ph!=="done"&&ph!=="shown"){S.held.x=S.x;S.held.y=tipY()-R*.3;S.held.vx=S.held.vy=0;S.held.rot=S.sw}
+ else if(S.held&&ph==="drop")S.held.x=S.x;
+ ticks(dt,ph);physics(dt);render();requestAnimationFrame(loop)}
+function win(o){
+ $("#rArt").innerHTML=`<div style="width:150px;height:150px;margin:0 auto"></div>`;
+  const artBox=$("#rArt").firstElementChild;
+  if(o.p.image){
+    const im=document.createElement("img"); im.src=o.p.image; im.alt=o.p.name||"Hadiah";
+    im.style.cssText="width:100%;height:100%;object-fit:contain";
+    im.onerror=()=>{artBox.innerHTML=o.p.art};
+    artBox.appendChild(im);
+  }else{artBox.innerHTML=o.p.art}
+ $("#rName").textContent=o.p.name;$("#rMsg").textContent=o.p.msg;
+ res.classList.add("show");sfx.win();
+ for(let i=0;i<18;i++){const s=document.createElement("span");s.className="hf";s.textContent=["♥","★","♡","✦"][i%4];s.style.color=["#e63a35","#233b7e","#f4b92c"][i%3];
+  s.style.left=Math.random()*100+"%";s.style.animationDuration=(3+Math.random()*3)+"s";s.style.animationDelay=Math.random()*1.5+"s";res.appendChild(s);setTimeout(()=>s.remove(),7500)}}
+$("#again").onclick=()=>{sfx.click();res.classList.remove("show");
+ const h=S.held;list=list.filter(o=>o!==h);h.el.remove();
+ if(!list.length)build();else S=newS();
+ cab.classList.remove("busy");setMsg("Geser capit, lalu tekan GRAB")};
+function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();if(S.phase==="idle"){keys[k]=1;b.classList.add("on");sfx.click()}};const off=()=>{keys[k]=0;b.classList.remove("on")};
+ b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,off))}
+hold("#bL","l");hold("#bR","r");
+$("#bG").addEventListener("pointerdown",e=>{e.preventDefault();if(S.phase==="idle")sfx.click();grab()});
+addEventListener("keydown",e=>{
+ if(res.classList.contains("show"))return;
+ if(e.key==="ArrowLeft"){if(!e.repeat)sfx.click();keys.l=1;e.preventDefault()}
+ else if(e.key==="ArrowRight"){if(!e.repeat)sfx.click();keys.r=1;e.preventDefault()}
+ else if(e.code==="Space"&&!e.repeat){e.preventDefault();if(S.phase==="idle")sfx.click();grab()}});
+addEventListener("keyup",e=>{if(e.key==="ArrowLeft")keys.l=0;if(e.key==="ArrowRight")keys.r=0});
+$("#mute").onclick=()=>{muted=!muted;$("#mute").textContent=muted?"🔇":"🔊";if(!muted){ac();startMusic()}};
+// Pengaturan dari config.js
+if(CONFIG.title) document.querySelector("h1").textContent=CONFIG.title;
+if(CONFIG.instruction) setMsg(CONFIG.instruction);
+if(CONFIG.backgroundImage) document.documentElement.style.setProperty("--machine-bg-image",`url("${CONFIG.backgroundImage}")`);
+const musicFile=CONFIG.musicFile||"";
+let musicAudio=null;
+if(musicFile){
+ musicAudio=new Audio(musicFile);
+ musicAudio.loop=true;
+ musicAudio.volume=.35;
+}
+const originalStartMusic=startMusic;
+startMusic=function(){
+ if(musicAudio){musicAudio.play().catch(()=>{});return;}
+ originalStartMusic();
+};
+$("#mute").onclick=()=>{
+ muted=!muted;
+ $("#mute").textContent=muted?"🔇":"🔊";
+ if(musicAudio){
+   if(muted) musicAudio.pause();
+   else musicAudio.play().catch(()=>{});
+ } else if(!muted){ac();startMusic()}
+};
+build();requestAnimationFrame(loop);
+</script></body></html>
